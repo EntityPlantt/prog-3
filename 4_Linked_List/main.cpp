@@ -1,6 +1,9 @@
+#include <algorithm>
 #include <cstdint>
 #include <iostream>
 #include <vector>
+
+// Може многу полесно и поефикасно да се имплементираат сите linked lists, но тоа не е дел од домашнава.
 
 using std::size_t;
 using std::cout;
@@ -24,6 +27,13 @@ public:
 		}
 		Node x = start = new NodeS{*arr};
 		for (size_t i = 1; i < n; i++) x = x->next = new NodeS{arr[i]};
+	}
+	~LinkedList() {
+		while (start) {
+			auto x = start->next;
+			delete start;
+			start = x;
+		}
 	}
 	bool empty() const {
 		return !start;
@@ -93,6 +103,27 @@ public:
 		x->next = n->next;
 		delete n;
 	}
+	size_t erase(const T &val, size_t limit = -1) {
+		size_t cnt = 0;
+		while (cnt < limit && start && start->value == val) {
+			auto x = start->next;
+			delete start;
+			start = x;
+			++cnt;
+		}
+		if (!start) return cnt;
+		auto x = start;
+		while (cnt < limit && x->next) {
+			if (x->next->value == val) {
+				auto y = x->next;
+				x->next = y->next;
+				delete y;
+				++cnt;
+			}
+			else x = x->next;
+		}
+		return cnt;
+	}
 	void print() {
 		cout << "Linked List: ";
 		if (empty()) cout << "(empty)";
@@ -124,6 +155,14 @@ public:
 		Node x = start = new NodeS{*arr};
 		for (size_t i = 1; i < n; i++) x = x->next = new NodeS{arr[i]};
 		x->next = start;
+	}
+	~CircularLinkedList() {
+		auto x = start;
+		while (x != start) {
+			auto y = start->next;
+			delete x;
+			x = y;
+		}
 	}
 	bool empty() const {
 		return !start;
@@ -188,6 +227,33 @@ public:
 		x->next = n->next;
 		delete n;
 	}
+	size_t erase(const T &val, size_t limit = -1) {
+		if (!start) return 0;
+		size_t cnt = 0;
+		const auto l = back();
+		while (cnt < limit && start->value == val) {
+			if (l == start) {
+				delete start;
+				start = nullptr;
+				return ++cnt;
+			}
+			l->next = start->next;
+			delete start;
+			start = l->next;
+			++cnt;
+		}
+		auto x = start;
+		while (cnt < limit && x->next != start) {
+			if (x->next->value == val) {
+				auto y = x->next;
+				x->next = y->next;
+				delete y;
+				++cnt;
+			}
+			else x = x->next;
+		}
+		return cnt;
+	}
 	void print() {
 		cout << "Circular Linked List: ";
 		if (empty()) cout << "(empty)";
@@ -218,6 +284,13 @@ public:
 		}
 		Node x = start = new NodeS{*arr};
 		for (size_t i = 1; i < n; i++) x = x->next = new NodeS{arr[i], x};
+	}
+	~DoublyLinkedList() {
+		while (start) {
+			auto x = start->next;
+			delete start;
+			start = x;
+		}
 	}
 	bool empty() const {
 		return !start;
@@ -290,6 +363,17 @@ public:
 		if (n->prev) n->prev->next = n->next;
 		delete n;
 	}
+	size_t erase(const T &val, size_t limit = -1) {
+		size_t cnt = 0;
+		for (Node x = start; cnt < limit && x; x = x->next) {
+			while (cnt < limit && x->value == val) {
+				auto y = x->next;
+				erase(x);
+				x = y;
+			}
+		}
+		return cnt;
+	}
 	void print() {
 		cout << "Doubly-Linked List: ";
 		if (empty()) cout << "(empty)";
@@ -320,9 +404,12 @@ int main(int argc, char **argv) {
 	ll.print();
 	cll.print();
 	dll.print();
-	std::vector<int> vec2(vec.begin(), vec.begin() + shiftlen % len);
-	std::copy(vec.begin() + shiftlen % len, vec.end(), vec.begin());
-	std::copy(vec2.begin(), vec2.end(), vec.end() - shiftlen % len);
+	std::reverse(vec.begin(), vec.end());
+	std::reverse(vec.begin(), vec.end() - shiftlen % len);
+	std::reverse(vec.end() - shiftlen % len, vec.end());
+	// std::vector<int> vec2(vec.begin(), vec.begin() + shiftlen % len);
+	// std::copy(vec.begin() + shiftlen % len, vec.end(), vec.begin());
+	// std::copy(vec2.begin(), vec2.end(), vec.end() - shiftlen % len);
 	cout << "\nCyclic shift by " << shiftlen << "...\n\nVector:";
 	for (int &i : vec) cout << ' ' << i;
 	cout << '\n';
