@@ -72,6 +72,40 @@ void print(const BST *t) {
 	} while (nn);
 }
 
+void print(const BSTArray &t) {
+	vector<size_t> v{0}, w;
+	bool nn;
+	do {
+		nn = false;
+		w.clear();
+		for (auto i : v) {
+			if (i != NPTR) {
+				cout << t[i].val;
+				w.push_back(t[i].left);
+				w.push_back(t[i].right);
+				if (t[i].left || t[i].right) nn = true;
+			}
+			else {
+				cout << '/';
+				w.push_back(NPTR);
+				w.push_back(NPTR);
+			}
+			cout << ' ';
+		}
+		cout << endl;
+		v.swap(w);
+	} while (nn);
+}
+
+void print(const BSTArray_DumbImpl &t) {
+	for (size_t i = 0; i < t.size(); i++) {
+		if (popcount(i + 1) == 1) cout << '\n';
+		if (t[i] == DUMBIMPL_NULL) cout << '/';
+		else cout << t[i];
+	}
+	cout << '\n';
+}
+
 BST *norecurse_add(BST *t, int v) {
 	if (!t) return new BST{v};
 	auto x = t;
